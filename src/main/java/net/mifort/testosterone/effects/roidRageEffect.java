@@ -9,6 +9,8 @@ import net.mifort.testosterone.sounds.testosteroneModSounds;
 import net.mifort.testosterone.testosterone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -310,9 +312,12 @@ public class roidRageEffect extends MobEffect {
             Level level = entity.level();
             if (level.isClientSide) return;
 
-            if (level.getGameTime() - entity.getPersistentData().getLong(MARKED_KEY) < 20) {
-                Player player = level.getPlayerByUUID(
-                        entity.getPersistentData().getUUID(MARKED_BY_KEY));
+            CompoundTag data = entity.getPersistentData();
+            if (!data.contains(MARKED_KEY, Tag.TAG_LONG) || !data.hasUUID(MARKED_BY_KEY)) return;
+
+            long ticksSinceMarked = level.getGameTime() - data.getLong(MARKED_KEY);
+            if (ticksSinceMarked >= 0 && ticksSinceMarked < 20) {
+                Player player = level.getPlayerByUUID(data.getUUID(MARKED_BY_KEY));
                 if (player instanceof ServerPlayer sp) {
                     testosteroneModTriggers.ROADKILL.get().trigger(sp);
                 }
